@@ -184,7 +184,7 @@ def launch_scan(user: User = Depends(require_user), target: str = Form(...),
     if profile not in _allowed_profiles(user):
         raise HTTPException(403, "Profil non autorisé pour ce forfait")
     scan = Scan(client_id=user.id, target=f"https://{t.host}", profile=profile,
-                status="queued")
+                status="queued", initiator=user.email)
     db.add(scan)
     db.commit()
     audit(db, user.email, "scan", f"{t.host} profil={profile}")
@@ -221,10 +221,67 @@ def admin_home(request: Request, admin: User = Depends(require_admin),
                db: Session = Depends(get_db)):
     clients = db.query(User).filter(User.role == "client")\
                 .order_by(User.created_at.desc()).all()
+    my_targets = db.query(Target).filter(Target.client_id == admin.id).all()
+    my_scans = db.query(Scan).filter(Scan.client_id == admin.id)\
+                 .order_by(Scan.created_at.desc()).limit(10).all()
     return templates.TemplateResponse(request, "admin_clients.html", {
         "request": request, "admin": admin, "clients": clients,
+        "my_targets": my_targets, "my_scans": my_scans, "profiles": PROFILES,
         "plans": PLANS, "app_name": settings.app_name,
     })
+
+
+# --- Espace de test personnel de l'admin (ses propres domaines autorisés) ---
+@app.post("/admin/me/targets")
+async def admin_self_add_target(request: Request, admin: User = Depends(require_admin),
+                                db: Session = Depends(get_db)):
+    form = await request.form()
+    raw = (form.get("host") or "").strip()
+    basis = form.get("basis", "verified")
+    reference = (form.get("reference") or "").strip()
+    try:
+        host = host_from_target(raw)
+        resolve_and_check(host, allow_private=False)   # jamais une IP interne
+    except SafetyError as exc:
+        raise HTTPException(400, str(exc))
+    if basis in ("written", "override") and not reference:
+        raise HTTPException(400, "Une référence/justification écrite est exigée.")
+    t = Target(host=host.lower(), client_id=admin.id, basis=basis,
+               reference=reference, added_by=admin.email)
+    db.add(t)
+    db.commit()
+    audit(db, admin.email, "self_add_target", f"{host} (perso, {basis})")
+    return RedirectResponse("/admin", status_code=303)
+
+
+@app.post("/admin/me/targets/{target_id}/delete")
+def admin_self_del_target(target_id: int, admin: User = Depends(require_admin),
+                          db: Session = Depends(get_db)):
+    t = db.get(Target, target_id)
+    if t and t.client_id == admin.id:
+        db.delete(t)
+        db.commit()
+        audit(db, admin.email, "self_del_target", f"{t.host}")
+    return RedirectResponse("/admin", status_code=303)
+
+
+@app.post("/admin/me/scan")
+def admin_self_scan(admin: User = Depends(require_admin), target: str = Form(...),
+                    profile: str = Form("complet"), db: Session = Depends(get_db)):
+    """L'admin lance un scan sur SON PROPRE domaine autorisé, tous tests."""
+    t = db.query(Target).filter(Target.client_id == admin.id,
+                                Target.host == target.lower().strip()).first()
+    if not t:
+        raise HTTPException(403, "Cible non autorisée (ajoutez-la d'abord à votre espace perso)")
+    if profile not in PROFILES:
+        profile = "complet"
+    scan = Scan(client_id=admin.id, target=f"https://{t.host}", profile=profile,
+                status="queued", by_admin=True, initiator=admin.email)
+    db.add(scan)
+    db.commit()
+    audit(db, admin.email, "self_scan", f"{t.host} profil={profile} (perso, tous tests)")
+    enqueue_scan(scan.id)
+    return RedirectResponse(f"/scan/{scan.id}", status_code=303)
 
 
 @app.post("/admin/clients")
@@ -258,7 +315,7 @@ def admin_client(client_id: int, request: Request, admin: User = Depends(require
     return templates.TemplateResponse(request, "admin_client.html", {
         "request": request, "admin": admin, "client": client, "ent": ent,
         "targets": targets, "scans": scans, "catalog": TEST_CATALOG,
-        "app_name": settings.app_name,
+        "profiles": PROFILES, "app_name": settings.app_name,
     })
 
 
@@ -323,6 +380,32 @@ def admin_del_target(client_id: int, target_id: int,
         db.commit()
         audit(db, admin.email, "del_target", f"{t.host}")
     return RedirectResponse(f"/admin/clients/{client_id}", status_code=303)
+
+
+@app.post("/admin/clients/{client_id}/scan")
+def admin_scan(client_id: int, admin: User = Depends(require_admin),
+               target: str = Form(...), profile: str = Form("standard"),
+               db: Session = Depends(get_db)):
+    """L'admin lance un scan À LA PLACE du client, avec TOUS les tests
+    (droits « sans restriction »). La barrière légale reste : la cible doit
+    être un domaine déjà autorisé pour ce client."""
+    client = db.get(User, client_id)
+    if not client or client.role != "client":
+        raise HTTPException(404)
+    t = db.query(Target).filter(Target.client_id == client.id,
+                                Target.host == target.lower().strip()).first()
+    if not t:
+        raise HTTPException(403, "Cible non autorisée pour ce client")
+    if profile not in PROFILES:
+        profile = "standard"
+    scan = Scan(client_id=client.id, target=f"https://{t.host}", profile=profile,
+                status="queued", by_admin=True, initiator=admin.email)
+    db.add(scan)
+    db.commit()
+    audit(db, admin.email, "admin_scan",
+          f"{t.host} profil={profile} pour {client.email} (tous tests, cible autorisée)")
+    enqueue_scan(scan.id)
+    return RedirectResponse(f"/scan/{scan.id}", status_code=303)
 
 
 @app.post("/admin/clients/{client_id}/suspend")

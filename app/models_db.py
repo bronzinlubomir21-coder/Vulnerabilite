@@ -60,6 +60,9 @@ class Scan(Base):
     grade = Column(String(2), default="")
     result = Column(JSON, default=dict)                # ScanResult.to_dict()
     error = Column(Text, default="")
+    # lancé par l'admin à la place du client : tous les tests, cible autorisée
+    by_admin = Column(Boolean, default=False)
+    initiator = Column(String(255), default="")        # e-mail de qui a lancé
     created_at = Column(Float, default=time.time)
     finished_at = Column(Float, nullable=True)
 

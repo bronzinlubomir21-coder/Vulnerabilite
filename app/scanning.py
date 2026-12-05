@@ -75,11 +75,17 @@ def _run_scan(scan_id: int) -> None:
         db.commit()
 
         account = account_from_user(user)
+        if getattr(scan, "by_admin", False):
+            # Scan lancé par l'admin à la place du client : tous les tests,
+            # compte non bloqué. La cible reste limitée aux domaines autorisés
+            # du client (registre ci-dessous) : la barrière légale est conservée.
+            account.entitlements = Entitlements.unrestricted()
+            account.suspended = False
         registry = registry_from_user(user, db)
         engine = Engine(registry)
+        who = scan.initiator or user.email
         try:
-            result = engine.scan(account, scan.target, scan.profile,
-                                 who=user.email)
+            result = engine.scan(account, scan.target, scan.profile, who=who)
             scan.result = result.to_dict()
             scan.grade = result.grade()
             scan.status = "done"

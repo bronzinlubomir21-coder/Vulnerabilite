@@ -23,7 +23,7 @@ from .modules.base import REGISTRY, ModuleContext
 
 # importe les modules pour peupler le REGISTRY
 for _m in ("builtin_http", "builtin_tls", "builtin_exposure", "builtin_recon",
-           "builtin_active", "external"):
+           "builtin_osint", "builtin_active", "external"):
     importlib.import_module(f".modules.{_m}", package="scanner")
 
 

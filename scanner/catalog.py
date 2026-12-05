@@ -27,6 +27,13 @@ TEST_CATALOG: dict[str, dict[str, dict]] = {
         "subdomain_enum":   {"label": "Découverte de sous-domaines", "mode": "passive"},
         "port_scan":        {"label": "Scan de ports/services (Nmap)", "mode": "active"},
     },
+    "osint": {  # cadré sur le domaine autorisé, sources publiques, passif
+        "osint_whois_rdap":     {"label": "Enregistrement du domaine (WHOIS/RDAP public)", "mode": "passive"},
+        "osint_dns":            {"label": "Empreinte DNS (MX, NS, TXT)", "mode": "passive"},
+        "osint_email_spoofing": {"label": "Anti-usurpation e-mail (SPF, DMARC)", "mode": "passive"},
+        "osint_subdomains_ct":  {"label": "Sous-domaines via Certificate Transparency", "mode": "passive"},
+        "osint_exposed_emails": {"label": "Adresses e-mail exposées sur le site (masquées)", "mode": "passive"},
+    },
     "transport_tls": {
         "tls_config":  {"label": "Config TLS/SSL (intégré)", "mode": "passive"},
         "testssl":     {"label": "testssl.sh (TLS approfondi)", "mode": "passive"},
@@ -124,14 +131,14 @@ PLANS: dict[str, dict] = {
     "gratuit": {
         "label": "Gratuit",
         "categories": ["reconnaissance", "transport_tls", "config_http"],
-        "tests": ["secrets_in_response"],
+        "tests": ["secrets_in_response", "osint_email_spoofing"],
         "max_targets": 1,
         "allow_aggressive": False,
         "max_concurrency": 1,
     },
     "pro": {
         "label": "Pro",
-        "categories": ["reconnaissance", "transport_tls", "config_http",
+        "categories": ["reconnaissance", "osint", "transport_tls", "config_http",
                        "exposition", "decouverte", "cve_connues",
                        "injections_owasp", "authentification",
                        "logique_applicative", "api"],

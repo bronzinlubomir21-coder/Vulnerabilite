@@ -22,6 +22,25 @@ def get_db():
         db.close()
 
 
+def _ensure_columns() -> None:
+    """Migrations légères idempotentes (pas d'Alembic) : ajoute les colonnes
+    apparues après la 1re mise en ligne. Postgres uniquement ; chaque instruction
+    dans sa propre transaction pour qu'un échec n'en bloque pas d'autres."""
+    if engine.url.get_backend_name().startswith("sqlite"):
+        return
+    from sqlalchemy import text
+    stmts = [
+        "ALTER TABLE scans ADD COLUMN IF NOT EXISTS by_admin BOOLEAN DEFAULT FALSE",
+        "ALTER TABLE scans ADD COLUMN IF NOT EXISTS initiator VARCHAR(255) DEFAULT ''",
+    ]
+    for s in stmts:
+        try:
+            with engine.begin() as conn:
+                conn.execute(text(s))
+        except Exception:
+            pass
+
+
 def init_db() -> None:
     from . import models_db  # noqa: F401  (enregistre les tables)
     import time
@@ -31,9 +50,11 @@ def init_db() -> None:
     for _ in range(30):
         try:
             Base.metadata.create_all(bind=engine)
+            _ensure_columns()
             return
         except (IntegrityError, ProgrammingError):
             # Tables déjà créées en parallèle par un autre worker : OK.
+            _ensure_columns()
             return
         except OperationalError as exc:  # base pas encore prête
             last_err = exc

@@ -4,6 +4,61 @@
 <h1>Espace administrateur</h1>
 <p class="mut">{{ admin.email }}</p>
 
+<!-- ESPACE DE TEST PERSONNEL DE L'ADMIN -->
+<div class="card">
+  <h2>🧪 Mon espace de test personnel</h2>
+  <p class="mut small">Pour <b>votre propre travail</b> : ajoutez les domaines que
+    vous possédez ou que vous êtes autorisé à tester, puis lancez <b>tous les
+    tests</b> (OSINT, OWASP, CVE, brute-force…). Les IP internes sont refusées et
+    chaque domaine est enregistré avec sa base d'autorisation (traçabilité légale).</p>
+
+  {% if my_targets %}
+  <table>
+    <tr><th>Mon domaine</th><th>Base</th><th>Réf.</th><th></th></tr>
+    {% for t in my_targets %}
+    <tr><td>{{ t.host }}</td><td>{{ t.basis }}</td><td class="mut small">{{ t.reference or '—' }}</td>
+      <td><form method="post" action="/admin/me/targets/{{ t.id }}/delete">
+        <button class="btn small danger">Retirer</button></form></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="mut">Aucun domaine perso pour l'instant.</p>{% endif %}
+
+  <h3 style="margin-top:14px">Ajouter un de mes domaines</h3>
+  <form method="post" action="/admin/me/targets" class="row">
+    <div><label>Domaine</label><input name="host" placeholder="mon-site.fr" required></div>
+    <div><label>Base d'autorisation</label>
+      <select name="basis">
+        <option value="verified">Je suis propriétaire</option>
+        <option value="written">Autorisation écrite</option>
+        <option value="override">Confiance (override)</option>
+      </select></div>
+    <div><label>Référence / justification</label><input name="reference" placeholder="preuve / contrat"></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn primary">Ajouter</button></div>
+  </form>
+
+  {% if my_targets %}
+  <h3 style="margin-top:16px">Lancer un scan (tous les tests)</h3>
+  <form method="post" action="/admin/me/scan" class="row">
+    <div><label>Cible</label>
+      <select name="target">{% for t in my_targets %}<option value="{{ t.host }}">{{ t.host }}</option>{% endfor %}</select></div>
+    <div><label>Profil (intensité)</label>
+      <select name="profile">{% for pid,p in profiles.items() %}<option value="{{ pid }}" {% if pid=='complet' %}selected{% endif %}>{{ p.label }}</option>{% endfor %}</select></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn primary">Lancer</button></div>
+  </form>
+  {% endif %}
+
+  {% if my_scans %}
+  <h3 style="margin-top:16px">Mes scans récents</h3>
+  <table>
+    <tr><th>Cible</th><th>Profil</th><th>Statut</th><th>Note</th><th></th></tr>
+    {% for s in my_scans %}
+    <tr><td>{{ s.target }}</td><td>{{ s.profile }}</td><td>{{ s.status }}</td>
+      <td>{{ s.grade or '—' }}</td><td><a href="/scan/{{ s.id }}">Voir</a></td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
 <div class="card">
   <h2>Créer un client</h2>
   <form method="post" action="/admin/clients" class="row">

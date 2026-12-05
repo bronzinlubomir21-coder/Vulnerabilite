@@ -87,14 +87,37 @@
   {% endif %}
 </div>
 
+<!-- SCAN À LA PLACE DU CLIENT -->
+<div class="card">
+  <h2>Lancer un scan à la place du client</h2>
+  <p class="mut small">L'admin peut lancer <b>tous les tests</b> (OSINT, OWASP, CVE,
+    brute-force… sans la limite du forfait du client), <b>uniquement</b> sur les
+    domaines déjà autorisés ci-dessus.</p>
+  {% if targets %}
+  <form method="post" action="/admin/clients/{{ client.id }}/scan" class="row">
+    <div><label>Cible autorisée</label>
+      <select name="target">
+        {% for t in targets %}<option value="{{ t.host }}">{{ t.host }}</option>{% endfor %}
+      </select></div>
+    <div><label>Profil (intensité)</label>
+      <select name="profile">
+        {% for pid,p in profiles.items() %}<option value="{{ pid }}" {% if pid=='complet' %}selected{% endif %}>{{ p.label }}</option>{% endfor %}
+      </select></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn primary">Lancer le scan</button></div>
+  </form>
+  {% else %}<p class="mut">Ajoutez d'abord un domaine autorisé ci-dessus.</p>{% endif %}
+</div>
+
 <!-- SCANS -->
 <div class="card">
   <h2>Scans récents</h2>
   {% if scans %}
   <table>
-    <tr><th>Cible</th><th>Profil</th><th>Statut</th><th>Note</th><th></th></tr>
+    <tr><th>Cible</th><th>Profil</th><th>Par</th><th>Statut</th><th>Note</th><th></th></tr>
     {% for s in scans %}
-    <tr><td>{{ s.target }}</td><td>{{ s.profile }}</td><td>{{ s.status }}</td>
+    <tr><td>{{ s.target }}</td><td>{{ s.profile }}</td>
+      <td>{% if s.by_admin %}<span class="pill" style="background:var(--acc2)">admin</span>{% else %}<span class="mut small">client</span>{% endif %}</td>
+      <td>{{ s.status }}</td>
       <td>{{ s.grade or '—' }}</td><td><a href="/scan/{{ s.id }}">Voir</a></td></tr>
     {% endfor %}
   </table>
