@@ -18,7 +18,8 @@
   .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
   header{border-bottom:1px solid var(--line);position:sticky;top:0;
          background:rgba(11,15,23,.85);backdrop-filter:blur(8px);z-index:10}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .nav{display:flex;align-items:center;justify-content:space-between;
+       min-height:64px;flex-wrap:wrap;gap:12px;padding:10px 0}
   .logo{font-weight:800;font-size:20px;letter-spacing:.5px}
   .logo span{color:var(--acc)}
   .btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:600;
@@ -29,6 +30,7 @@
   .hero h1{font-size:clamp(30px,5vw,50px);line-height:1.15;margin:0 0 16px}
   .hero h1 span{color:var(--acc)}
   .hero p{font-size:19px;color:var(--mut);max-width:680px;margin:0 auto 28px}
+  .hero .btn{margin:6px}
   .badge{display:inline-block;background:var(--panel);border:1px solid var(--line);
          color:var(--acc);padding:6px 14px;border-radius:999px;font-size:13px;
          font-weight:600;margin-bottom:22px}
@@ -58,15 +60,20 @@
   .soon{opacity:.6;cursor:not-allowed}
   .pill{font-size:12px;background:var(--panel2);border:1px solid var(--line);
         padding:3px 9px;border-radius:999px;color:var(--mut)}
+  @media(max-width:560px){
+    .hero{padding:40px 0 32px}
+    .hero p{font-size:17px}
+    .btn{display:block;width:100%;text-align:center}
+    .nav .btn{display:inline-block;width:auto}
+    section{padding:34px 0}
+    h2{font-size:24px}
+  }
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
   <div class="logo">Gang<span>Scan</span></div>
-  <div>
-    <a class="btn ghost soon" title="Bientôt disponible">Connexion</a>
-    <a class="btn primary soon" title="Bientôt disponible">Commencer</a>
-  </div>
+  <a class="btn primary" href="#offres">Commencer</a>
 </div></header>
 
 <div class="wrap">
