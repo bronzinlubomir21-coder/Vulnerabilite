@@ -32,6 +32,10 @@ def _ensure_columns() -> None:
     stmts = [
         "ALTER TABLE scans ADD COLUMN IF NOT EXISTS by_admin BOOLEAN DEFAULT FALSE",
         "ALTER TABLE scans ADD COLUMN IF NOT EXISTS initiator VARCHAR(255) DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS kyc_identity BOOLEAN DEFAULT FALSE",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS kyc_deposit BOOLEAN DEFAULT FALSE",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS kyc_authorization BOOLEAN DEFAULT FALSE",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS kyc_note TEXT DEFAULT ''",
     ]
     for s in stmts:
         try:

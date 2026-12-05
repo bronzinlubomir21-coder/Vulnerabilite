@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Criblage #{{ sc.id }} — {{ app_name }}{% endblock %}
+{% block head %}
+{% if sc.status in ['queued','running'] %}
+<script>
+setInterval(async()=>{
+  const r=await fetch('/admin/screening/{{ sc.id }}/status');const j=await r.json();
+  if(j.status==='done'||j.status==='error'){location.reload();}
+},3000);
+</script>
+{% endif %}
+{% endblock %}
+{% block body %}
+<p><a href="{% if client %}/admin/clients/{{ client.id }}{% else %}/admin{% endif %}">← Retour</a></p>
+<h1>Criblage anti-fraude #{{ sc.id }}</h1>
+<p class="mut">Sujet : <b>{{ sc.subject_prenom }} {{ sc.subject_nom }}</b>
+  {% if sc.subject_dob %}· né(e) {{ sc.subject_dob }}{% endif %}
+  {% if sc.subject_country %}· {{ sc.subject_country }}{% endif %}
+  · statut <b>{{ sc.status }}</b></p>
+
+<div class="banner ok small">✓ Consentement / information de la personne enregistré
+  {%- if sc.consent_note %} — {{ sc.consent_note }}{% endif %}. Finalité anti-fraude
+  uniquement ; données à supprimer après consultation (RGPD).</div>
+
+{% if sc.status in ['queued','running'] %}
+  <div class="banner warn">Criblage en cours… la page se rafraîchit automatiquement.</div>
+{% elif sc.status == 'error' %}
+  <div class="banner bad">Erreur : {{ sc.error }}</div>
+{% else %}
+  {% set r = sc.result %}
+  <div class="card">
+    <h2>{{ r.count }} correspondance(s) possible(s)</h2>
+    <p class="mut small">Sources : {{ r.sources|join(', ') }}. Une correspondance est une
+      <b>possibilité</b> (homonymes fréquents) — c'est à toi de juger. L'absence de
+      correspondance ne prouve pas l'honnêteté.</p>
+    {% if r.matches %}
+    <table>
+      <tr><th>Score</th><th>Nom listé</th><th>Source</th><th>Programme</th></tr>
+      {% for m in r.matches %}
+      <tr>
+        <td><span class="pill" style="background:
+          {%- if m.score>=90 %}var(--crit){% elif m.score>=80 %}var(--warn){% else %}var(--mut){% endif %}">{{ m.score }}%</span></td>
+        <td><b>{{ m.name }}</b></td><td class="small">{{ m.source }}</td>
+        <td class="small mut">{{ m.program }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <div class="banner ok">Aucune correspondance sur les listes consultées.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Après consultation</h2>
+    <p class="mut small">Télécharge le rapport si tu dois l'archiver hors ligne, puis
+      supprime ces données (minimisation RGPD).</p>
+    <div class="row">
+      <div style="flex:0 0 auto"><a class="btn" href="/admin/screening/{{ sc.id }}/download">⬇ Télécharger le rapport</a></div>
+      <div style="flex:0 0 auto"><form method="post" action="/admin/screening/{{ sc.id }}/delete"
+            onsubmit="return confirm('Supprimer définitivement ce criblage ?')">
+        <button class="btn danger">Supprimer</button></form></div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

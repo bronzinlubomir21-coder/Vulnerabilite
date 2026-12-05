@@ -6,15 +6,17 @@ en arrière-plan (ThreadPool) et enregistre le résultat dans la table Scan.
 from __future__ import annotations
 
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from .config import get_settings
 from .db import SessionLocal
-from .models_db import User, Scan, Target
+from .models_db import User, Scan, Target, Screening
 
 from scanner.catalog import Account, Entitlements
 from scanner.scope import TargetRegistry
 from scanner.engine import Engine, EngineError
+from scanner.sanctions import screen_person
 
 settings = get_settings()
 _executor = ThreadPoolExecutor(max_workers=settings.max_concurrent_scans)
@@ -103,3 +105,29 @@ def _run_scan(scan_id: int) -> None:
 
 def enqueue_scan(scan_id: int) -> None:
     _executor.submit(_run_scan, scan_id)
+
+
+def _run_screening(screening_id: int) -> None:
+    """Crible une personne contre les listes publiques (OFAC + ONU)."""
+    db = SessionLocal()
+    try:
+        sc = db.get(Screening, screening_id)
+        if sc is None:
+            return
+        sc.status = "running"
+        db.commit()
+        try:
+            sc.result = screen_person(sc.subject_nom, sc.subject_prenom,
+                                      sc.subject_dob or "", sc.subject_country or "")
+            sc.status = "done"
+            sc.finished_at = time.time()
+        except Exception as exc:  # garde-fou (réseau indisponible, etc.)
+            sc.status = "error"
+            sc.error = f"{type(exc).__name__}: {exc}"
+        db.commit()
+    finally:
+        db.close()
+
+
+def enqueue_screening(screening_id: int) -> None:
+    _executor.submit(_run_screening, screening_id)

@@ -7,6 +7,56 @@
   {% if client.suspended %}<b style="color:var(--crit)">SUSPENDU : {{ client.suspended_reason }}</b>
   {% else %}actif{% endif %}</p>
 
+<!-- CHECKLIST ANTI-FRAUDE (remparts opérationnels) -->
+<div class="card">
+  <h2>🛡️ Checklist anti-fraude</h2>
+  <p class="mut small">Tes vrais remparts contre un client malhonnête — bien plus
+    efficaces que de le chercher sur internet.</p>
+  <form method="post" action="/admin/clients/{{ client.id }}/checklist">
+    <div class="checks">
+      <label><input type="checkbox" name="kyc_identity" {% if client.kyc_identity %}checked{% endif %}> Identité vérifiée (pièce + selfie)</label>
+      <label><input type="checkbox" name="kyc_deposit" {% if client.kyc_deposit %}checked{% endif %}> Acompte / paiement reçu</label>
+      <label><input type="checkbox" name="kyc_authorization" {% if client.kyc_authorization %}checked{% endif %}> Autorisation écrite signée</label>
+    </div>
+    <label>Note</label>
+    <input name="kyc_note" value="{{ client.kyc_note or '' }}" placeholder="réf. contrat, moyen de paiement…">
+    <div style="margin-top:10px"><button class="btn primary">Enregistrer la checklist</button></div>
+  </form>
+</div>
+
+<!-- CRIBLAGE ANTI-FRAUDE (sanctions, consenti) -->
+<div class="card">
+  <h2>🔎 Vérification anti-fraude (criblage sanctions)</h2>
+  <p class="mut small">Compare le nom/prénom aux <b>listes publiques officielles</b>
+    (OFAC, ONU), uniquement avec le <b>consentement / l'information</b> de la personne.
+    Résultat relu par toi, à supprimer après usage. Ce n'est <b>pas</b> une recherche
+    « tout sur la personne » (interdit).</p>
+  <form method="post" action="/admin/clients/{{ client.id }}/screen" class="row">
+    <div><label>Prénom</label><input name="prenom" placeholder="Jean"></div>
+    <div><label>Nom</label><input name="nom" placeholder="Dupont" required></div>
+    <div><label>Naissance (optionnel)</label><input name="dob" placeholder="1980-05-12"></div>
+    <div><label>Pays (optionnel)</label><input name="country" placeholder="France"></div>
+    <div style="flex-basis:100%"><label>Référence du consentement</label>
+      <input name="consent_note" placeholder="accord e-mail du 05/12, contrat #…"></div>
+    <div style="flex-basis:100%"><label style="display:flex;gap:8px;align-items:center;color:var(--txt)">
+      <input type="checkbox" name="consent" style="width:auto" required>
+      La personne a été <b>informée</b> et <b>consent</b> à cette vérification anti-fraude.</label></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn primary">Lancer le criblage</button></div>
+  </form>
+
+  {% if screenings %}
+  <h3 style="margin-top:16px">Criblages récents</h3>
+  <table>
+    <tr><th>Sujet</th><th>Statut</th><th>Corresp.</th><th></th></tr>
+    {% for s in screenings %}
+    <tr><td>{{ s.subject_prenom }} {{ s.subject_nom }}</td><td>{{ s.status }}</td>
+      <td>{{ s.result.get('count', '—') if s.result else '—' }}</td>
+      <td><a href="/admin/screening/{{ s.id }}">Voir</a></td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
 <!-- DROITS -->
 <div class="card">
   <h2>Droits d'accès aux tests</h2>

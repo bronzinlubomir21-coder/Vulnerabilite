@@ -31,6 +31,11 @@ class User(Base):
     verification_note = Column(Text, default="")
     suspended = Column(Boolean, default=False)
     suspended_reason = Column(String(255), default="")
+    # Checklist anti-fraude (remplie par l'admin, remparts opérationnels)
+    kyc_identity = Column(Boolean, default=False)         # identité vérifiée
+    kyc_deposit = Column(Boolean, default=False)          # acompte reçu
+    kyc_authorization = Column(Boolean, default=False)    # autorisation signée
+    kyc_note = Column(Text, default="")
     created_at = Column(Float, default=time.time)
 
     targets = relationship("Target", back_populates="owner", cascade="all, delete-orphan")
@@ -67,6 +72,29 @@ class Scan(Base):
     finished_at = Column(Float, nullable=True)
 
     owner = relationship("User", back_populates="scans")
+
+
+class Screening(Base):
+    """Criblage anti-fraude d'une personne contre des listes publiques.
+
+    Finalité unique anti-fraude, consentement enregistré avant lancement,
+    décision prise par un humain. Rétention minimale : l'admin supprime après
+    consultation."""
+    __tablename__ = "screenings"
+    id = Column(Integer, primary_key=True)
+    client_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # client concerné
+    subject_nom = Column(String(120), default="")
+    subject_prenom = Column(String(120), default="")
+    subject_dob = Column(String(20), default="")       # optionnel (anti-homonyme)
+    subject_country = Column(String(60), default="")   # optionnel
+    consent_confirmed = Column(Boolean, default=False)
+    consent_note = Column(String(255), default="")
+    status = Column(String(16), default="queued")      # queued|running|done|error
+    result = Column(JSON, default=dict)                # {matches, count, sources...}
+    error = Column(Text, default="")
+    created_by = Column(String(255), default="")       # admin qui a lancé
+    created_at = Column(Float, default=time.time)
+    finished_at = Column(Float, nullable=True)
 
 
 class ConsentRecord(Base):
