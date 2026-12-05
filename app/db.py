@@ -24,4 +24,19 @@ def get_db():
 
 def init_db() -> None:
     from . import models_db  # noqa: F401  (enregistre les tables)
-    Base.metadata.create_all(bind=engine)
+    import time
+    from sqlalchemy.exc import OperationalError, IntegrityError, ProgrammingError
+
+    last_err: Exception | None = None
+    for _ in range(30):
+        try:
+            Base.metadata.create_all(bind=engine)
+            return
+        except (IntegrityError, ProgrammingError):
+            # Tables déjà créées en parallèle par un autre worker : OK.
+            return
+        except OperationalError as exc:  # base pas encore prête
+            last_err = exc
+            time.sleep(2)
+    if last_err is not None:
+        raise last_err

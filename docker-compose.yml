@@ -8,11 +8,18 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-vulnscan}
     volumes:
       - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vulnscan} -d ${POSTGRES_DB:-vulnscan}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   web:
     build: .
     restart: unless-stopped
-    depends_on: [db]
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-vulnscan}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-vulnscan}
       SECRET_KEY: ${SECRET_KEY:?défini dans .env}
@@ -25,14 +32,15 @@ services:
     expose: ["8000"]
 
   caddy:
-    image: caddy:2-alpine
+    build:
+      context: .
+      dockerfile: Caddy.Dockerfile
     restart: unless-stopped
     depends_on: [web]
     ports: ["80:80", "443:443"]
     environment:
       DOMAIN: ${DOMAIN:?ton domaine, ex. gangnairobi.tech}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data
       - caddyconfig:/config
 
