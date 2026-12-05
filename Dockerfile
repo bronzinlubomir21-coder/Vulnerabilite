@@ -9,9 +9,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Si un paquet manque ou echoue, l'app web demarre quand meme ; le moteur
 # saute proprement les outils absents.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      nmap nikto hydra sqlmap whatweb dnsutils libpcap0.8 \
+      nmap hydra sqlmap whatweb dnsutils perl libnet-ssleay-perl \
     || echo "[warn] certains outils externes non installes (optionnel)" ; \
     rm -rf /var/lib/apt/lists/* || true
+
+# nikto n'existe plus dans Debian trixie -> installe via son depot (OPTIONNEL)
+RUN (git clone --depth 1 https://github.com/sullo/nikto /opt/nikto \
+       && ln -sf /opt/nikto/program/nikto.pl /usr/local/bin/nikto \
+       && chmod +x /opt/nikto/program/nikto.pl) \
+    || echo "[warn] nikto non installe (optionnel)"
 
 # nuclei + ffuf (amd64) — OPTIONNELS
 RUN NUCLEI=3.3.7; FFUF=2.1.0; \
