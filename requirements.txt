@@ -1,0 +1,18 @@
+# Moteur
+defusedxml>=0.7
+
+# Application web
+fastapi>=0.110
+uvicorn[standard]>=0.29
+jinja2>=3.1
+python-multipart>=0.0.9
+sqlalchemy>=2.0
+psycopg2-binary>=2.9        # PostgreSQL en production
+passlib[bcrypt]>=1.7
+pyjwt>=2.8
+pydantic>=2.6
+pydantic-settings>=2.2
+redis>=5.0
+rq>=1.16                    # file d'attente des scans
+stripe>=9.0                 # paiements (branché plus tard)
+httpx>=0.27

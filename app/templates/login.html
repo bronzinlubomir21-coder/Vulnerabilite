@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Connexion — {{ app_name }}{% endblock %}
+{% block body %}
+<h1>Connexion</h1>
+{% if error %}<div class="banner bad">{{ error }}</div>{% endif %}
+<div class="card" style="max-width:420px">
+  <form method="post" action="/login">
+    <label>Email</label><input name="email" type="email" required>
+    <label>Mot de passe</label><input name="password" type="password" required>
+    <div style="margin-top:16px"><button class="btn primary" type="submit">Se connecter</button></div>
+  </form>
+</div>
+<p class="mut small">Pas de compte ? <a href="/register">Créer un compte</a></p>
+{% endblock %}

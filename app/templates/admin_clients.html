@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Admin — Clients — {{ app_name }}{% endblock %}
+{% block body %}
+<h1>Espace administrateur</h1>
+<p class="mut">{{ admin.email }}</p>
+
+<div class="card">
+  <h2>Créer un client</h2>
+  <form method="post" action="/admin/clients" class="row">
+    <div><label>Email</label><input name="email" type="email" required></div>
+    <div><label>Mot de passe</label><input name="password" type="text" required></div>
+    <div><label>Entreprise</label><input name="company"></div>
+    <div>
+      <label>Forfait</label>
+      <select name="plan">
+        {% for id,p in plans.items() %}<option value="{{ id }}">{{ p.label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div style="display:flex;align-items:flex-end"><button class="btn primary">Créer</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Clients</h2>
+  {% if clients %}
+  <table>
+    <tr><th>Email</th><th>Entreprise</th><th>Forfait</th><th>Vérif.</th><th>État</th><th></th></tr>
+    {% for c in clients %}
+    <tr>
+      <td>{{ c.email }}</td><td class="mut">{{ c.company or '—' }}</td>
+      <td>{{ c.plan }}</td><td>{{ c.verification_status }}</td>
+      <td>{% if c.suspended %}<span class="pill" style="background:var(--crit)">suspendu</span>
+          {% else %}<span class="pill" style="background:var(--acc)">actif</span>{% endif %}</td>
+      <td><a href="/admin/clients/{{ c.id }}">Gérer</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="mut">Aucun client.</p>{% endif %}
+</div>
+{% endblock %}

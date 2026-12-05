@@ -1,0 +1,38 @@
+:root{
+  --bg:#0b0f17;--panel:#121826;--panel2:#0f1420;--line:#1e2941;--txt:#e6ebf5;
+  --mut:#93a0b8;--acc:#3ddc97;--acc2:#4da3ff;--warn:#ffb020;--crit:#ff5c70;--ink:#04120b;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+     background:var(--bg);color:var(--txt);line-height:1.55}
+a{color:var(--acc2);text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:#0c111b}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;font-size:19px}.logo span{color:var(--acc)}
+.nav a{margin-left:16px;color:var(--mut)}.nav a:hover{color:var(--txt)}
+h1{font-size:24px;margin:26px 0 6px}h2{font-size:18px;margin:22px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);
+     background:var(--panel2);color:var(--txt);font-size:14px}
+.btn{display:inline-block;padding:10px 16px;border-radius:9px;font-weight:600;
+     border:1px solid var(--line);color:var(--txt);background:transparent;cursor:pointer;font-size:14px}
+.btn.primary{background:var(--acc);color:var(--ink);border-color:var(--acc)}
+.btn.danger{background:var(--crit);color:#fff;border-color:var(--crit)}
+.btn.small{padding:6px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase}
+.pill{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;color:var(--ink)}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>*{flex:1;min-width:240px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.banner{border-radius:12px;padding:14px 16px;margin:14px 0;border:1px solid var(--line)}
+.banner.warn{background:#1c1703;border-left:4px solid var(--warn)}
+.banner.ok{background:#07160f;border-left:4px solid var(--acc)}
+.banner.bad{background:#1c0a0e;border-left:4px solid var(--crit)}
+.grade{width:60px;height:60px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+       font-size:30px;font-weight:800;color:var(--ink)}
+.checks{columns:2;font-size:14px}.checks label{display:flex;gap:8px;align-items:center;color:var(--txt)}
+.checks input{width:auto}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-size:13px;margin-top:40px}

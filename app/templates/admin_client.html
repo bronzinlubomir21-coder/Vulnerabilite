@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Admin — {{ client.email }} — {{ app_name }}{% endblock %}
+{% block body %}
+<p><a href="/admin">← Clients</a></p>
+<h1>{{ client.email }}</h1>
+<p class="mut">{{ client.company or '—' }} · forfait {{ client.plan }} ·
+  {% if client.suspended %}<b style="color:var(--crit)">SUSPENDU : {{ client.suspended_reason }}</b>
+  {% else %}actif{% endif %}</p>
+
+<!-- DROITS -->
+<div class="card">
+  <h2>Droits d'accès aux tests</h2>
+  <p class="mut small">Coche les catégories que ce client peut lancer. « Aucune
+    restriction » ouvre tout (brute-force compris) ; le client reste limité à ses
+    domaines autorisés.</p>
+  <form method="post" action="/admin/clients/{{ client.id }}/rights">
+    <div class="checks">
+      {% for cat in catalog.keys() %}
+      <label><input type="checkbox" name="categories" value="{{ cat }}"
+        {% if cat in ent.categories %}checked{% endif %}> {{ cat }}</label>
+      {% endfor %}
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label style="display:flex;gap:8px;align-items:center">
+        <input type="checkbox" name="allow_aggressive" style="width:auto"
+        {% if ent.allow_aggressive %}checked{% endif %}> Autoriser les tests agressifs (brute-force)</label>
+      <label style="display:flex;gap:8px;align-items:center">
+        <input type="checkbox" name="unrestricted" style="width:auto"> Aucune restriction (tout ouvrir)</label>
+    </div>
+    <div class="row">
+      <div><label>Max domaines</label><input name="max_targets" value="{{ ent.max_targets }}"></div>
+      <div><label>Scans simultanés</label><input name="max_concurrency" value="{{ ent.max_concurrency }}"></div>
+    </div>
+    <div style="margin-top:12px"><button class="btn primary">Enregistrer les droits</button></div>
+  </form>
+</div>
+
+<!-- DOMAINES AUTORISÉS -->
+<div class="card">
+  <h2>Domaines autorisés (ajoutés par l'admin uniquement)</h2>
+  {% if targets %}
+  <table>
+    <tr><th>Domaine</th><th>Base</th><th>Référence</th><th></th></tr>
+    {% for t in targets %}
+    <tr>
+      <td>{{ t.host }}</td><td>{{ t.basis }}</td><td class="mut small">{{ t.reference or '—' }}</td>
+      <td><form method="post" action="/admin/clients/{{ client.id }}/targets/{{ t.id }}/delete">
+        <button class="btn small danger">Retirer</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="mut">Aucun domaine.</p>{% endif %}
+
+  <h3 style="margin-top:16px">Ajouter un domaine</h3>
+  <form method="post" action="/admin/clients/{{ client.id }}/targets" class="row">
+    <div><label>Domaine</label><input name="host" placeholder="exemple.fr" required></div>
+    <div>
+      <label>Base d'autorisation</label>
+      <select name="basis">
+        <option value="verified">Propriété vérifiée</option>
+        <option value="written">Autorisation écrite</option>
+        <option value="override">Confiance (override admin)</option>
+      </select>
+    </div>
+    <div><label>Référence / justification</label><input name="reference" placeholder="contrat #… / justification"></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn primary">Ajouter</button></div>
+  </form>
+  <p class="mut small">Les IP internes/réservées sont refusées, même en « confiance ».
+    « Écrite » et « confiance » exigent une référence.</p>
+</div>
+
+<!-- SUSPENSION -->
+<div class="card">
+  <h2>Coupe-circuit</h2>
+  {% if client.suspended %}
+    <form method="post" action="/admin/clients/{{ client.id }}/reactivate" class="row">
+      <div><label>Réactiver avec le forfait</label>
+        <select name="plan"><option value="gratuit">gratuit</option>
+        <option value="pro">pro</option><option value="agence">agence</option></select></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn primary">Réactiver</button></div>
+    </form>
+  {% else %}
+    <form method="post" action="/admin/clients/{{ client.id }}/suspend" class="row">
+      <div><label>Raison de la suspension</label><input name="reason" placeholder="abus constaté…"></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn danger">Suspendre immédiatement</button></div>
+    </form>
+  {% endif %}
+</div>
+
+<!-- SCANS -->
+<div class="card">
+  <h2>Scans récents</h2>
+  {% if scans %}
+  <table>
+    <tr><th>Cible</th><th>Profil</th><th>Statut</th><th>Note</th><th></th></tr>
+    {% for s in scans %}
+    <tr><td>{{ s.target }}</td><td>{{ s.profile }}</td><td>{{ s.status }}</td>
+      <td>{{ s.grade or '—' }}</td><td><a href="/scan/{{ s.id }}">Voir</a></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="mut">Aucun scan.</p>{% endif %}
+</div>
+{% endblock %}

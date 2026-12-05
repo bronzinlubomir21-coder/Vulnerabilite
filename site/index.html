@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GangScan — Test de vulnérabilités de votre site</title>
+<meta name="description" content="Service de détection de vulnérabilités pour votre propre site web : scan, failles OWASP, tests avancés. Uniquement sur des domaines dont vous prouvez la propriété.">
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#121826; --panel2:#0f1420; --line:#1e2941;
+    --txt:#e6ebf5; --mut:#93a0b8; --acc:#3ddc97; --acc2:#4da3ff; --warn:#ffb020;
+    --crit:#ff5c70;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       background:var(--bg);color:var(--txt);line-height:1.6}
+  a{color:var(--acc2);text-decoration:none}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);position:sticky;top:0;
+         background:rgba(11,15,23,.85);backdrop-filter:blur(8px);z-index:10}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:.5px}
+  .logo span{color:var(--acc)}
+  .btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:600;
+       border:1px solid var(--line);color:var(--txt)}
+  .btn.primary{background:var(--acc);color:#04120b;border-color:var(--acc)}
+  .btn.ghost{background:transparent}
+  .hero{padding:72px 0 48px;text-align:center}
+  .hero h1{font-size:clamp(30px,5vw,50px);line-height:1.15;margin:0 0 16px}
+  .hero h1 span{color:var(--acc)}
+  .hero p{font-size:19px;color:var(--mut);max-width:680px;margin:0 auto 28px}
+  .badge{display:inline-block;background:var(--panel);border:1px solid var(--line);
+         color:var(--acc);padding:6px 14px;border-radius:999px;font-size:13px;
+         font-weight:600;margin-bottom:22px}
+  .grid{display:grid;gap:18px}
+  .cards3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .card h3{margin:0 0 8px;font-size:18px}
+  .card p{margin:0;color:var(--mut);font-size:15px}
+  .num{width:34px;height:34px;border-radius:9px;background:var(--panel2);
+       border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+       font-weight:700;color:var(--acc);margin-bottom:12px}
+  section{padding:48px 0}
+  h2{font-size:28px;margin:0 0 8px}
+  .sub{color:var(--mut);margin:0 0 28px;max-width:640px}
+  .notice{background:linear-gradient(180deg,#15202e,#111823);border:1px solid #27405f;
+          border-left:4px solid var(--warn);border-radius:14px;padding:22px 24px}
+  .notice h3{margin:0 0 8px;color:var(--warn)}
+  .notice p{margin:0;color:#cdd8ec}
+  .price{display:flex;flex-direction:column}
+  .price .amt{font-size:32px;font-weight:800;margin:6px 0}
+  .price ul{list-style:none;padding:0;margin:14px 0 20px;color:var(--mut);font-size:15px}
+  .price li{padding:6px 0;border-bottom:1px dashed var(--line)}
+  .price li b{color:var(--txt)}
+  .price.featured{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+  .tag{font-size:12px;color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-size:14px}
+  .soon{opacity:.6;cursor:not-allowed}
+  .pill{font-size:12px;background:var(--panel2);border:1px solid var(--line);
+        padding:3px 9px;border-radius:999px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="logo">Gang<span>Scan</span></div>
+  <div>
+    <a class="btn ghost soon" title="Bientôt disponible">Connexion</a>
+    <a class="btn primary soon" title="Bientôt disponible">Commencer</a>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">● Plateforme en cours de déploiement</div>
+    <h1>Testez les <span>vulnérabilités</span> de votre site<br>avant les attaquants</h1>
+    <p>Scan complet, failles OWASP, tests avancés et brute-force contrôlé — sur
+       les domaines dont vous prouvez la propriété. Un rapport clair, noté de A à F,
+       avec la preuve et la correction de chaque faille.</p>
+    <a class="btn primary soon">Lancer un scan (bientôt)</a>
+    <a class="btn ghost" href="#offres">Voir les offres</a>
+  </div>
+
+  <section id="fonctionnement">
+    <h2>Comment ça marche</h2>
+    <p class="sub">Le même déroulé qu'un testeur d'intrusion : on observe, on cherche
+       les failles connues, puis on teste les attaques — sur votre site uniquement.</p>
+    <div class="grid cards3">
+      <div class="card"><div class="num">1</div><h3>Reconnaissance</h3>
+        <p>Technologies, serveur, ports et services exposés.</p></div>
+      <div class="card"><div class="num">2</div><h3>HTTPS &amp; en-têtes</h3>
+        <p>Certificat, protocoles obsolètes, en-têtes de sécurité, cookies, CORS.</p></div>
+      <div class="card"><div class="num">3</div><h3>Exploration</h3>
+        <p>Toutes les pages, fichiers et dossiers cachés (.env, .git, sauvegardes).</p></div>
+      <div class="card"><div class="num">4</div><h3>Failles connues</h3>
+        <p>Des milliers de modèles CVE, CMS vulnérables, mauvaises configurations.</p></div>
+      <div class="card"><div class="num">5</div><h3>OWASP Top 10</h3>
+        <p>Injections SQL, XSS, SSRF, traversée de fichiers, et plus.</p></div>
+      <div class="card"><div class="num">6</div><h3>Tests avancés</h3>
+        <p>Brute-force des accès et services, fuzzing lourd — sur option.</p></div>
+    </div>
+  </section>
+
+  <section id="autorisation">
+    <div class="notice">
+      <h3>⚠ Uniquement sur vos propres sites</h3>
+      <p>Chaque domaine doit être <b>autorisé</b> avant tout scan : preuve de
+         propriété (enregistrement DNS ou fichier de vérification) ou autorisation
+         écrite du propriétaire. Scanner un site tiers sans autorisation est illégal.
+         L'administrateur gère la liste des domaines autorisés et peut tout
+         suspendre à tout moment.</p>
+    </div>
+  </section>
+
+  <section id="offres">
+    <span class="tag">Offres</span>
+    <h2>Un forfait pour chaque besoin</h2>
+    <p class="sub">L'administrateur ouvre ou ferme chaque type de test par compte.
+       Tarifs indicatifs, en cours de finalisation.</p>
+    <div class="grid cards3">
+      <div class="card price">
+        <h3>Gratuit</h3><div class="amt">0 €</div>
+        <ul>
+          <li><b>1</b> site</li>
+          <li>Scan <b>rapide</b></li>
+          <li>En-têtes, TLS, reconnaissance</li>
+          <li>Rapport A–F</li>
+        </ul>
+        <a class="btn ghost soon">Bientôt</a>
+      </div>
+      <div class="card price featured">
+        <span class="pill">Populaire</span>
+        <h3>Pro</h3><div class="amt">— €/mois</div>
+        <ul>
+          <li><b>10</b> sites</li>
+          <li>Scan <b>standard + complet</b></li>
+          <li>OWASP Top 10, CVE, exposition</li>
+          <li>Scan connecté (espace membre)</li>
+        </ul>
+        <a class="btn primary soon">Bientôt</a>
+      </div>
+      <div class="card price">
+        <h3>Agence</h3><div class="amt">— €/mois</div>
+        <ul>
+          <li><b>100</b> sites</li>
+          <li><b>Tous</b> les tests + brute-force</li>
+          <li>Scans planifiés</li>
+          <li>Rapports exportables</li>
+        </ul>
+        <a class="btn ghost soon">Bientôt</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="notice" style="border-left-color:var(--acc2)">
+      <h3 style="color:var(--acc2)">Aucun scanner ne trouve tout</h3>
+      <p>Les tests automatiques ratent les failles de logique métier et certains
+         accès à des données d'autres utilisateurs, et donnent des faux positifs à
+         vérifier. GangScan est un diagnostic sérieux, pas une garantie de sécurité
+         absolue.</p>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap">
+  © 2026 GangScan · Détection de vulnérabilités pour sites autorisés ·
+  <span class="pill">espace client en cours de déploiement</span>
+  <div style="margin-top:12px">
+    <a href="/mentions-legales.html">Mentions légales</a> ·
+    <a href="/cgu.html">CGU</a> ·
+    <a href="/confidentialite.html">Confidentialité</a>
+  </div>
+</div></footer>
+</body>
+</html>

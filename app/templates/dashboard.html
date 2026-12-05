@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — {{ app_name }}{% endblock %}
+{% block body %}
+<h1>Tableau de bord</h1>
+<p class="mut">{{ user.email }} · forfait <b>{{ user.plan }}</b></p>
+
+{% if user.suspended %}
+  <div class="banner bad">Compte suspendu : {{ user.suspended_reason }}. Contactez l'administrateur.</div>
+{% endif %}
+
+{% if user.verification_status != 'verified' %}
+  <div class="banner warn">Compte en attente de vérification ({{ user.verification_status }}).
+    Certaines fonctions peuvent être limitées tant que l'administrateur n'a pas validé.</div>
+{% endif %}
+
+<div class="card">
+  <h2>Lancer un scan</h2>
+  {% if targets %}
+  <form method="post" action="/scan" class="row">
+    <div>
+      <label>Cible (domaines autorisés)</label>
+      <select name="target" required>
+        {% for t in targets %}<option value="{{ t.host }}">{{ t.host }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Profil</label>
+      <select name="profile">
+        {% for p in profiles %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+      </select>
+    </div>
+    <div style="display:flex;align-items:flex-end">
+      <button class="btn primary" type="submit"
+        {% if user.suspended %}disabled{% endif %}>Scanner</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="mut">Aucun domaine autorisé pour l'instant. L'administrateur doit ajouter
+    les domaines que vous pouvez tester.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Mes domaines autorisés</h2>
+  {% if targets %}
+  <table>
+    <tr><th>Domaine</th><th>Base d'autorisation</th><th>Ajouté le</th></tr>
+    {% for t in targets %}
+      <tr><td>{{ t.host }}</td><td>{{ t.basis }}</td>
+      <td class="mut small">{{ t.added_at|int }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="mut">—</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Mes scans</h2>
+  {% if scans %}
+  <table>
+    <tr><th>Cible</th><th>Profil</th><th>Statut</th><th>Note</th><th></th></tr>
+    {% for s in scans %}
+    <tr>
+      <td>{{ s.target }}</td><td>{{ s.profile }}</td>
+      <td>{{ s.status }}</td><td>{{ s.grade or '—' }}</td>
+      <td><a href="/scan/{{ s.id }}">Voir</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="mut">Aucun scan.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Inscription — {{ app_name }}{% endblock %}
+{% block body %}
+<h1>Créer un compte</h1>
+{% if error %}<div class="banner bad">{{ error }}</div>{% endif %}
+<div class="card" style="max-width:460px">
+  <form method="post" action="/register">
+    <label>Email</label><input name="email" type="email" required>
+    <label>Entreprise (optionnel)</label><input name="company">
+    <label>Mot de passe (8 caractères min.)</label><input name="password" type="password" minlength="8" required>
+    <div class="banner warn small" style="margin-top:14px">
+      En créant un compte, vous acceptez les <a href="/cgu.html">CGU</a> : vous ne
+      testerez que des domaines dont vous êtes propriétaire ou autorisé. Les domaines
+      sont ajoutés à votre compte par l'administrateur.
+    </div>
+    <div style="margin-top:14px"><button class="btn primary" type="submit">Créer le compte</button></div>
+  </form>
+</div>
+{% endblock %}

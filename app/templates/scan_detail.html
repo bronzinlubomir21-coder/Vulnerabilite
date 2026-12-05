@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Scan #{{ scan.id }} — {{ app_name }}{% endblock %}
+{% block head %}
+{% if scan.status in ['queued','running'] %}
+<script>
+setInterval(async()=>{
+  const r=await fetch('/scan/{{ scan.id }}/status');const j=await r.json();
+  if(j.status==='done'||j.status==='error'){location.reload();}
+},3000);
+</script>
+{% endif %}
+{% endblock %}
+{% block body %}
+<h1>Scan #{{ scan.id }}</h1>
+<p class="mut">{{ scan.target }} · profil <b>{{ scan.profile }}</b> · statut <b>{{ scan.status }}</b></p>
+
+{% if scan.status in ['queued','running'] %}
+  <div class="banner warn">Scan en cours… cette page se rafraîchit automatiquement.</div>
+{% elif scan.status == 'error' %}
+  <div class="banner bad">Erreur : {{ scan.error }}</div>
+{% else %}
+  {% set r = scan.result %}
+  {% set c = r.counts %}
+  <div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+    <div class="grade" style="background:var(--acc)">{{ r.grade }}</div>
+    <div>
+      <div><b>Critique</b> {{ c.get('Critical',0) }} · <b>Élevé</b> {{ c.get('High',0) }}
+        · <b>Moyen</b> {{ c.get('Medium',0) }} · <b>Faible</b> {{ c.get('Low',0) }}
+        · <b>Info</b> {{ c.get('Info',0) }}</div>
+      <div class="mut small">{{ r.modules_run|length }} modules exécutés ·
+        {{ r.duration_sec }} s</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Failles</h2>
+    {% if r.findings %}
+    <table>
+      <tr><th>Gravité</th><th>Faille</th><th>Outil</th><th>Preuve</th><th>Correction</th></tr>
+      {% for f in r.findings %}
+      <tr>
+        <td><span class="pill" style="background:
+          {%- if f.severity=='Critical' %}var(--crit)
+          {%- elif f.severity=='High' %}#ff8f5c
+          {%- elif f.severity=='Medium' %}var(--warn)
+          {%- elif f.severity=='Low' %}var(--acc2)
+          {%- else %}var(--mut){% endif %}">{{ f.severity }}</span></td>
+        <td><b>{{ f.title }}</b>
+          {% if f.cve or f.cwe %}<div class="mut small">{{ f.cve }} {{ f.cwe }}</div>{% endif %}
+          {% if f.description %}<div class="small">{{ f.description[:280] }}</div>{% endif %}
+        </td>
+        <td class="small">{{ f.tool }}</td>
+        <td class="small mut">{{ f.evidence[:160] }}</td>
+        <td class="small">{{ f.remediation[:200] }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="mut">Aucune faille détectée par les modules exécutés.</p>
+    {% endif %}
+  </div>
+
+  {% if r.modules_skipped %}
+  <div class="card small">
+    <h2>Modules ignorés</h2>
+    <ul class="mut">
+      {% for m,why in r.modules_skipped.items() %}<li><b>{{ m }}</b> — {{ why }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="banner small mut">Diagnostic automatique : ne détecte pas toutes les
+    failles (logique métier, contrôle d'accès fin) et peut produire des faux positifs.</div>
+{% endif %}
+
+<p><a href="{% if user.role=='admin' %}/admin{% else %}/dashboard{% endif %}">← Retour</a></p>
+{% endblock %}
