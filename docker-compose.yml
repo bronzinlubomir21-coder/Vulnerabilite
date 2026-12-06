@@ -43,8 +43,14 @@ services:
     volumes:
       - caddydata:/data
       - caddyconfig:/config
+    # « edge » : réseau partagé avec les autres sites du serveur (SagaStory)
+    networks: [default, edge]
 
 volumes:
   dbdata:
   caddydata:
   caddyconfig:
+
+networks:
+  edge:
+    name: edge

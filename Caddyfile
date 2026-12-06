@@ -8,3 +8,18 @@
 www.{$DOMAIN} {
 	redir https://{$DOMAIN}{uri} permanent
 }
+
+# --- SagaStory (projet Docker « sagastory », autre dépôt) -------------------------
+# Le conteneur web de SagaStory rejoint le réseau « edge » sous le nom sagastory-web.
+# S'il est arrêté, seul sagastory.fr répond en erreur : gangnairobi.tech n'est pas touché.
+sagastory.fr {
+	encode gzip
+	request_body {
+		max_size 2MB
+	}
+	reverse_proxy sagastory-web:8000
+}
+
+www.sagastory.fr {
+	redir https://sagastory.fr{uri} permanent
+}
